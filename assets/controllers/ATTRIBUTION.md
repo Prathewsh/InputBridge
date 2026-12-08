@@ -1,0 +1,1 @@
+Controller artwork from https://github.com/e7d/gamepad-viewer, by Michaël “e7d” Ferrand, based on Gamepad Viewer artwork by mrmcpowned. Bundled under the included MIT license. Layout coordinates follow the upstream template CSS.

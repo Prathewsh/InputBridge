@@ -1,0 +1,27 @@
+# Rust build output
+/target/
+
+# Local controller profiles
+/profiles/
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# macOS and Windows metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Local editor state
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+
+# Runtime logs and crash dumps
+*.log
+*.dmp
