@@ -1,12 +1,12 @@
 # InputBridge
 
 A Rust desktop app for mapping physical controller input to virtual Xbox and PlayStation controllers on Windows and macOS.
-
 Choose your physical controller, select the virtual output, and use profiles to customize buttons and stick response.
 
 ## Features
 
 - Xbox-to-PlayStation and PlayStation-to-Xbox conversion.
+- Use playstation remote with any controllers ( input bridge needs to be running in backend )
 - Controller button remapping and keyboard bindings.
 - Independent radial or axial deadzones and sensitivity curves for each stick.
 - Analog trigger pressure passthrough and remapping.
