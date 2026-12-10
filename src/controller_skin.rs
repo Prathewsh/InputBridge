@@ -17,8 +17,9 @@ impl ControllerSkin {
         let name = name.to_ascii_lowercase();
         match (vendor, product) {
             (Some(0x054c), Some(0x05c4 | 0x09cc)) => Self::DualShock4,
+            (Some(0x054c), Some(0x0ce6 | 0x0df2)) => Self::DualSense,
             (Some(0x045e), Some(0x028e | 0x0b20)) => Self::Xbox,
-            _ if name.contains("dualsense") => Self::DualSense,
+            _ if name.contains("dualsense") || name.contains("ps5") => Self::DualSense,
             _ if name.contains("dualshock 4") || name.contains("dualshock4") => Self::DualShock4,
             _ if name.contains("xbox") => Self::Xbox,
             _ if name.contains("switch pro")

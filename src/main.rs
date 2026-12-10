@@ -775,6 +775,7 @@ fn draw_stick_calibration(
 fn controller_label(gamepad: &Gamepad<'_>) -> String {
     match (gamepad.vendor_id(), gamepad.product_id()) {
         (Some(0x054c), Some(0x05c4 | 0x09cc)) => "DualShock 4 (PS4)".into(),
+        (Some(0x054c), Some(0x0ce6 | 0x0df2)) => "DualSense (PS5)".into(),
         (Some(0x045e), Some(0x028e)) => "Xbox 360 Controller".into(),
         (Some(0x045e), Some(0x0b20)) => "Xbox Wireless Controller".into(),
         _ => gamepad.name().to_owned(),
