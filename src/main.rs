@@ -683,9 +683,9 @@ impl InputBridgeApp {
                             .map_or((None, None), |g| (g.vendor_id(), g.product_id()));
                         self.status_msg =
                             match self.virtual_ctrl.start(self.output_kind, physical_ids) {
-                            Ok(()) => format!("Started {}", self.output_kind.label()),
-                            Err(error) => error,
-                        };
+                                Ok(()) => format!("Started {}", self.output_kind.label()),
+                                Err(error) => error,
+                            };
                     }
                 }
             });

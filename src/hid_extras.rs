@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use hidapi::{HidApi, HidDevice};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -22,9 +24,20 @@ pub struct TouchpadState {
 pub enum AdaptiveTriggerMode {
     #[default]
     Off,
-    Feedback { position: u8, strength: u8 },
-    Weapon { start: u8, end: u8, strength: u8 },
-    Vibration { position: u8, amplitude: u8, frequency: u8 },
+    Feedback {
+        position: u8,
+        strength: u8,
+    },
+    Weapon {
+        start: u8,
+        end: u8,
+        strength: u8,
+    },
+    Vibration {
+        position: u8,
+        amplitude: u8,
+        frequency: u8,
+    },
 }
 
 impl AdaptiveTriggerMode {
@@ -39,7 +52,11 @@ impl AdaptiveTriggerMode {
                 out[1] = position;
                 out[2] = strength;
             }
-            Self::Weapon { start, end, strength } => {
+            Self::Weapon {
+                start,
+                end,
+                strength,
+            } => {
                 out[0] = 0x25;
                 out[1] = start;
                 out[2] = end;
@@ -73,9 +90,9 @@ impl HidExtras {
         self.device = None;
         self.is_dualsense = vendor_id == 0x054c && matches!(product_id, 0x0ce6 | 0x0df2);
         let api = HidApi::new().map_err(|e| format!("HidApi init failed: {e}"))?;
-        let device = api
-            .open(vendor_id, product_id)
-            .map_err(|e| format!("Failed to open HID device {vendor_id:04x}:{product_id:04x}: {e}"))?;
+        let device = api.open(vendor_id, product_id).map_err(|e| {
+            format!("Failed to open HID device {vendor_id:04x}:{product_id:04x}: {e}")
+        })?;
         device
             .set_blocking_mode(false)
             .map_err(|e| format!("Failed to set non-blocking HID mode: {e}"))?;

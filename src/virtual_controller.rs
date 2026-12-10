@@ -175,6 +175,7 @@ impl ControllerOutput {
         self.last_state = VirtualControllerState::default();
     }
 
+    #[allow(dead_code)]
     pub fn take_rumble(&self) -> Option<(u8, u8)> {
         #[cfg(windows)]
         {

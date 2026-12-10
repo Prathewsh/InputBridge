@@ -5,7 +5,11 @@ pub struct DeviceHider {
 }
 
 impl DeviceHider {
-    pub fn hide_matching(&mut self, vendor_id: Option<u16>, product_id: Option<u16>) -> Result<(), String> {
+    pub fn hide_matching(
+        &mut self,
+        vendor_id: Option<u16>,
+        product_id: Option<u16>,
+    ) -> Result<(), String> {
         #[cfg(windows)]
         {
             self.hide_matching_windows(vendor_id, product_id)
