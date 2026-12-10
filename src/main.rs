@@ -47,6 +47,7 @@ struct InputBridgeApp {
     tab: Tab,
     profile_mgr: ProfileManager,
     profiles: Vec<GameProfile>,
+    saved_profiles: Vec<GameProfile>,
     active_idx: usize,
     new_profile_name: String,
     pending_delete: Option<usize>,
@@ -78,6 +79,7 @@ impl InputBridgeApp {
         Self {
             tab: Tab::VirtualOutput,
             profile_mgr,
+            saved_profiles: profiles.clone(),
             profiles,
             active_idx: 0,
             new_profile_name: String::new(),
@@ -160,10 +162,17 @@ impl InputBridgeApp {
         }
     }
 
+    fn profile_is_modified(&self, index: usize) -> bool {
+        self.profiles[index] != self.saved_profiles[index]
+    }
+
     fn save_active_profile(&mut self) {
         let profile = &self.profiles[self.active_idx];
         self.status_msg = match self.profile_mgr.save(profile) {
-            Ok(_) => format!("Saved {}", profile.name),
+            Ok(_) => {
+                self.saved_profiles[self.active_idx] = profile.clone();
+                format!("Saved {}", profile.name)
+            }
             Err(error) => format!("Save failed: {error}"),
         };
     }
@@ -242,6 +251,9 @@ impl InputBridgeApp {
                         if ui.button("Save profile").clicked() {
                             self.save_active_profile();
                         }
+                        if self.profile_is_modified(self.active_idx) {
+                            ui.label("Unsaved changes");
+                        }
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                             let name = &self.profiles[self.active_idx].name;
                             ui.add(
@@ -297,10 +309,15 @@ impl InputBridgeApp {
             ui.heading("Saved profiles");
             let mut remove = None;
             for (index, profile) in self.profiles.iter().enumerate() {
+                let label = if self.profile_is_modified(index) {
+                    format!("{} · Unsaved changes", profile.name)
+                } else {
+                    profile.name.clone()
+                };
                 ui.push_id(index, |ui| {
                     ui.horizontal(|ui| {
                         if ui
-                            .selectable_label(index == self.active_idx, &profile.name)
+                            .selectable_label(index == self.active_idx, label)
                             .clicked()
                         {
                             self.active_idx = index;
@@ -327,6 +344,7 @@ impl InputBridgeApp {
                     Ok(()) => {
                         self.status_msg = format!("Deleted {name}");
                         self.profiles.remove(index);
+                        self.saved_profiles.remove(index);
                         if index < self.active_idx {
                             self.active_idx -= 1;
                         }
@@ -371,6 +389,7 @@ impl InputBridgeApp {
         match self.profile_mgr.save(&profile) {
             Ok(_) => {
                 self.status_msg = format!("Created {name}");
+                self.saved_profiles.push(profile.clone());
                 self.profiles.push(profile);
                 self.active_idx = self.profiles.len() - 1;
                 self.new_profile_name.clear();
@@ -828,6 +847,35 @@ fn physical_button(button: VirtualButton) -> Button {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unsaved_changes_follow_edits_and_successful_saves() {
+        let dir =
+            std::env::temp_dir().join(format!("input_bridge_unsaved_test_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut app = InputBridgeApp::with_inputs(ProfileManager::new(&dir), None);
+        assert!(!app.profile_is_modified(0));
+        let original = app.profiles[0].clone();
+        app.profiles[0].left_stick.sensitivity = 2.0;
+        assert!(app.profile_is_modified(0));
+        app.profiles[0] = original;
+        assert!(!app.profile_is_modified(0));
+
+        app.profiles[0].game_executable = "game.exe".into();
+        // A file in place of the profile directory forces a save failure.
+        let blocker = dir.join("blocker");
+        std::fs::write(&blocker, "").unwrap();
+        app.profile_mgr = ProfileManager::new(&blocker);
+        app.save_active_profile();
+        assert!(app.status_msg.starts_with("Save failed:"));
+        assert!(app.profile_is_modified(0));
+
+        app.profile_mgr = ProfileManager::new(&dir);
+        app.save_active_profile();
+        assert!(!app.profile_is_modified(0));
+        assert_eq!(app.profile_mgr.load_all()[0].game_executable, "game.exe");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn sidebar_clicks_switch_the_visible_page() {

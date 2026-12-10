@@ -47,7 +47,7 @@ pub enum KeyboardTarget {
     Stick(StickDirection),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MappingConfig {
     pub keyboard_to_controller: HashMap<String, KeyboardTarget>,
     pub controller_to_controller: HashMap<VirtualButton, VirtualButton>,

@@ -72,7 +72,7 @@ The physical-controller artwork follows your selected input device. The output m
 
 Create or select a profile on the **Profiles** page. Use **Keyboard mapping**, **Controller mapping**, and **Stick calibration** to edit it, then click **Save profile**.
 
-New profiles are saved on creation. Subsequent edits require **Save profile**. Deletion requires confirmation.
+New profiles are saved on creation. Subsequent edits require **Save profile**. The header and profile list show **Unsaved changes** when a profile differs from its last loaded or saved version. Switching profiles keeps those edits in memory; save them before closing the app. Deletion requires confirmation.
 
 Profiles are stored as JSON files in `profiles/`, relative to the directory where the app is launched. Launch from the same directory to keep using the same profile collection. Back up that folder to preserve your configuration.
 
