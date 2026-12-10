@@ -92,10 +92,11 @@ pub enum OutputKind {
     Preview,
     Xbox,
     DualShock4,
+    DualSense,
 }
 
 impl OutputKind {
-    pub const ALL: [Self; 3] = [Self::Preview, Self::Xbox, Self::DualShock4];
+    pub const ALL: [Self; 4] = [Self::Preview, Self::Xbox, Self::DualShock4, Self::DualSense];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -103,6 +104,7 @@ impl OutputKind {
             Self::Xbox if cfg!(windows) => "Xbox 360",
             Self::Xbox => "Xbox Wireless Controller",
             Self::DualShock4 => "DualShock 4 (PS4)",
+            Self::DualSense => "DualSense (PS5)",
         }
     }
 
@@ -115,6 +117,7 @@ pub struct ControllerOutput {
     active: Option<OutputKind>,
     #[cfg(any(windows, target_os = "macos"))]
     device: Option<Device>,
+    hider: crate::device_hiding::DeviceHider,
     pub last_state: VirtualControllerState,
 }
 
@@ -124,6 +127,7 @@ impl ControllerOutput {
             active: Some(OutputKind::Preview),
             #[cfg(any(windows, target_os = "macos"))]
             device: None,
+            hider: crate::device_hiding::DeviceHider::default(),
             last_state: VirtualControllerState::default(),
         }
     }
@@ -133,10 +137,17 @@ impl ControllerOutput {
     }
 
     pub fn is_publishing(&self) -> bool {
-        matches!(self.active, Some(OutputKind::Xbox | OutputKind::DualShock4))
+        matches!(
+            self.active,
+            Some(OutputKind::Xbox | OutputKind::DualShock4 | OutputKind::DualSense)
+        )
     }
 
-    pub fn start(&mut self, kind: OutputKind) -> Result<(), String> {
+    pub fn start(
+        &mut self,
+        kind: OutputKind,
+        physical_ids: (Option<u16>, Option<u16>),
+    ) -> Result<(), String> {
         if !kind.available() {
             return Err("Virtual controller output is unavailable on this platform".into());
         }
@@ -146,7 +157,10 @@ impl ControllerOutput {
             let mut device = Device::open(kind)?;
             device.submit(&VirtualControllerState::default())?;
             self.device = Some(device);
+            self.hider.hide_matching(physical_ids.0, physical_ids.1)?;
         }
+        #[cfg(not(any(windows, target_os = "macos")))]
+        let _ = physical_ids;
         self.active = Some(kind);
         Ok(())
     }
@@ -157,7 +171,19 @@ impl ControllerOutput {
         {
             self.device = None;
         }
+        self.hider.unhide_all();
         self.last_state = VirtualControllerState::default();
+    }
+
+    pub fn take_rumble(&self) -> Option<(u8, u8)> {
+        #[cfg(windows)]
+        {
+            self.device.as_ref().and_then(Device::take_rumble)
+        }
+        #[cfg(not(windows))]
+        {
+            None
+        }
     }
 
     pub fn submit(&mut self, state: VirtualControllerState) -> Result<(), String> {

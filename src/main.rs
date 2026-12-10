@@ -1,5 +1,7 @@
 mod controller_skin;
 mod deadzone;
+mod device_hiding;
+mod hid_extras;
 mod mapping;
 mod profile;
 mod ui_style;
@@ -676,7 +678,11 @@ impl InputBridgeApp {
                         .on_disabled_hover_text("Connect and select a physical controller first")
                         .clicked()
                     {
-                        self.status_msg = match self.virtual_ctrl.start(self.output_kind) {
+                        let physical_ids = self
+                            .selected_input()
+                            .map_or((None, None), |g| (g.vendor_id(), g.product_id()));
+                        self.status_msg =
+                            match self.virtual_ctrl.start(self.output_kind, physical_ids) {
                             Ok(()) => format!("Started {}", self.output_kind.label()),
                             Err(error) => error,
                         };

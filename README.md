@@ -6,7 +6,7 @@ Choose your physical controller, select the virtual output, and use profiles to 
 ## Features
 
 - Xbox-to-PlayStation and PlayStation-to-Xbox conversion.
-- Use playstation remote with any controllers ( input bridge needs to be running in backend )
+- Use playstation remote with any controllers ( input bridge needs to be running in background )
 - Controller button remapping and keyboard bindings.
 - Independent radial or axial deadzones and sensitivity curves for each stick.
 - Analog trigger pressure passthrough and remapping.
@@ -16,10 +16,10 @@ Choose your physical controller, select the virtual output, and use profiles to 
 
 ## Platform support
 
-| Platform | Virtual output | Setup |
-| --- | --- | --- |
-| Windows | Xbox 360, DualShock 4 | ViGEmBus driver |
-| macOS | Xbox Wireless Controller, DualShock 4 | Experimental Virtual HID backend with Apple-authorized signing |
+| Platform | Virtual output                        | Setup                                                          |
+| -------- | ------------------------------------- | -------------------------------------------------------------- |
+| Windows  | Xbox 360, DualShock 4, DualSense (via DS4) | ViGEmBus driver                                                |
+| macOS    | Xbox Wireless Controller, DualShock 4, DualSense | Experimental Virtual HID backend with Apple-authorized signing |
 
 Physical controller compatibility depends on the operating system and the mappings provided by gilrs. USB and Bluetooth controllers can be selected when the operating system exposes them to the app.
 
@@ -64,7 +64,7 @@ The executable is written to `target/release/InputBridge` on macOS or `target/re
 5. Click the start button named for that output.
 6. Open the game and select the virtual controller if the game offers a device selector.
 
-Choose **DualShock 4 (PS4)** to expose PlayStation-style output from an Xbox controller. Choose the **Xbox** output to expose Xbox-style output from a PlayStation controller.
+Choose **DualShock 4 (PS4)** or **DualSense (PS5)** to expose PlayStation-style output from an Xbox controller (for example, for PS Remote Play). Choose the **Xbox** output to expose Xbox-style output from a PlayStation controller.
 
 The physical-controller artwork follows your selected input device. The output monitor displays the mapped state. **In-app preview** displays that state within InputBridge. Use **Stop output** before changing devices. Disconnecting the selected physical controller stops active virtual output.
 
@@ -82,8 +82,8 @@ The optional game executable field stores profile metadata. Automatic profile sw
 
 ## Current limitations
 
-- Virtual output forwards buttons, sticks, and analog triggers. Rumble, motion sensors, touchpad input, and adaptive triggers are pending.
-- The physical controller can remain visible to games alongside the virtual output. Automatic device hiding is pending.
+- Virtual output forwards buttons, sticks, and analog triggers. Windows ViGEmBus rumble notifications and raw HID motion sensors, touchpad input, and DualSense adaptive trigger reports are integrated, while macOS rumble/HID passthrough remains experimental.
+- On Windows, automatic physical controller hiding is supported via **HidHide** (`HidHideCLI.exe`). On macOS, the physical controller remains visible alongside the virtual output.
 - Input polling currently runs with the desktop UI.
 - The macOS backend is experimental. Game recognition and physical hardware behavior still require runtime testing on both platforms.
 - Controller artwork is chosen from detected device IDs and names. Unknown devices use a generic layout.

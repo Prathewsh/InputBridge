@@ -62,6 +62,13 @@ impl Device {
                 "USB",
                 DS4_DESCRIPTOR,
             ),
+            OutputKind::DualSense => (
+                0x054c,
+                0x0ce6,
+                "InputBridge DualSense",
+                "USB",
+                DS4_DESCRIPTOR,
+            ),
             OutputKind::Preview => unreachable!("preview does not create a device"),
         };
 
@@ -93,7 +100,7 @@ impl Device {
     pub fn submit(&mut self, state: &VirtualControllerState) -> Result<(), String> {
         match self.kind {
             OutputKind::Xbox => self.send(&reports::xbox_wireless(state)),
-            OutputKind::DualShock4 => {
+            OutputKind::DualShock4 | OutputKind::DualSense => {
                 let mut data = [0; 64];
                 data[0] = 1;
                 data[1..10].copy_from_slice(&reports::ds4(state));
